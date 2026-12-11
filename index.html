@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>German Words &amp; Phrases</title>
+<meta name="claude:search" content="An offline-friendly flash card and quiz app for practising simple German and Swiss German travel words and phrases. Learners flip picture cards, hear each phrase spoken aloud, take quick multiple-choice quizzes and break long German compound words into colour-coded parts. It looks like a bright red railway ticket with big cards, similar to Duolingo-style language practice. Custom decks can be added for other languages.">
+<meta name="theme-color" content="#d52b1e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: friendly, clear, quick wins
+   IDEA a railway ticket and station sign: the trip's own objects
+   PICTURE the big flash card itself, picture on top, German word colour-split into its parts
+   COLOUR Swiss red band, white ticket, ink, gold accent; part colours blue/red/green/purple/orange
+   TYPE Barlow Semi Condensed (station-sign lettering) + Atkinson Hyperlegible, system fallbacks offline
+   LAYOUT red header with stats, tabs, deck chips, then the working card; phone: one column, buttons in thumb reach */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#141210);--card:light-dark(#ffffff,#211e1b);--ink:light-dark(#151312,#f3efe8);--mute:light-dark(#5d5750,#b3aca2);--line:light-dark(#ddd6ca,#3a3530);--red:#d52b1e;--redd:light-dark(#b3241a,#ff6a5c);--gold:#ffcc00;--ok:light-dark(#17803f,#5fd38a);--okbg:light-dark(#dff5e6,#163524);--bad:light-dark(#b3241a,#ff8a7e);--badbg:light-dark(#fde3df,#3a1a17);--p0:light-dark(#1f5fbf,#7fb0ff);--p1:light-dark(#c0261b,#ff8f84);--p2:light-dark(#1b7a43,#6fdc98);--p3:light-dark(#7a3fb0,#c69cf0);--p4:light-dark(#a85200,#ffb066)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:-.01em;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{background:var(--red);color:#fff;padding:14px max(4vw,16px) 0}
+.toprow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;max-width:1000px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px;flex:1 1 260px}
+.logo{width:42px;height:42px;flex:none}
+.brand h1{font-size:clamp(28px,5vw,38px)}
+.brand p{margin:2px 0 0;font-size:14px;opacity:.92}
+.stats{display:flex;gap:8px}
+.stat{background:rgba(0,0,0,.18);border-radius:10px;padding:6px 12px;text-align:center;white-space:nowrap}
+.stat b{display:block;font:700 22px/1 "Barlow Semi Condensed",system-ui,sans-serif}
+.stat span{font-size:13px;opacity:.9}
+.tabs{display:flex;gap:4px;max-width:1000px;margin:14px auto 0;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:transparent;color:#fff;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:700;min-height:44px;opacity:.85}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{max-width:1000px;margin:0 auto;padding:16px max(4vw,16px) 48px}
+.decks{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity}
+.chip{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px 6px 6px;min-height:44px;font-weight:700;font-size:15px}
+.chip .n{background:#1d3a6e;color:#fff;border-radius:999px;min-width:30px;height:30px;display:grid;place-items:center;font:700 15px "Barlow Semi Condensed",system-ui,sans-serif;padding:0 6px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true] .n{background:var(--gold);color:#151312}
+.view[hidden]{display:none}
+.learn{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+.ticket{position:relative;background:var(--card);border-radius:22px;box-shadow:0 2px 0 var(--line),0 10px 30px rgba(0,0,0,.08);overflow:hidden;cursor:pointer;user-select:none;min-height:430px;display:flex;flex-direction:column}
+.ticket::after{content:"";position:absolute;left:0;right:0;top:190px;border-top:3px dashed var(--line)}
+.art{height:190px;display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 55%,var(--card)),color-mix(in srgb,var(--red) 22%,var(--card)));position:relative}
+.art .em{font-size:104px;line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12))}
+.tag{position:absolute;top:12px;left:12px;background:var(--card);border-radius:8px;padding:2px 10px;font-size:13px;font-weight:700}
+.tag.ch{background:var(--red);color:#fff}
+.lvl{position:absolute;top:12px;right:12px;display:flex;gap:3px}
+.lvl i{width:10px;height:10px;border-radius:50%;background:rgba(0,0,0,.18)}
+.lvl i.on{background:var(--ok)}
+.face{padding:26px 22px 20px;flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;gap:10px}
+.de{font:700 clamp(32px,6.2vw,50px)/1.08 "Barlow Semi Condensed",system-ui,sans-serif;overflow-wrap:anywhere;text-wrap:balance}
+.en{font-size:24px;font-weight:700}
+.say{color:var(--mute);font-size:17px}
+.say b{color:var(--ink);letter-spacing:.02em}
+.hintflip{color:var(--mute);font-size:14px}
+.back{display:none}
+.ticket.flipped .back{display:flex}
+.ticket.flipped .hintflip{display:none}
+.pt0{color:var(--p0)}.pt1{color:var(--p1)}.pt2{color:var(--p2)}.pt3{color:var(--p3)}.pt4{color:var(--p4)}
+.lnk{color:var(--mute);opacity:.8}
+.parts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+.part{border:2px solid currentColor;border-radius:12px;padding:4px 10px;background:var(--card);text-align:center;min-height:44px}
+.part b{display:block;font-size:19px}
+.part small{display:block;color:var(--mute);font-size:13px}
+.lit{font-size:15px;color:var(--mute)}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--line)}
+.panel h2{font-size:24px;margin-bottom:6px}
+.panel p{margin:4px 0;color:var(--mute);font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1 1 0;min-height:52px;border-radius:14px;border:2px solid var(--line);border-bottom-width:5px;background:var(--card);font-weight:700;font-size:17px;padding:8px 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:active{transform:translateY(2px);border-bottom-width:3px}
+.btn svg{width:22px;height:22px;flex:none}
+.btn.go{background:var(--ok);border-color:color-mix(in srgb,var(--ok) 70%,#000);color:light-dark(#fff,#0d1f14)}
+.btn.again{background:var(--card);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,var(--line))}
+.btn.red{background:var(--red);border-color:#8f1c13;color:#fff}
+.btn.sm{flex:0 0 auto;min-height:44px;font-size:15px}
+.meter{height:14px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .4s}
+.count{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:6px}
+.nav{display:flex;gap:10px}
+.quiz{max-width:640px;margin:0 auto}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.qhead .meter{flex:1}
+.qprompt{text-align:center;padding:10px 0 18px}
+.qprompt .em{font-size:84px;line-height:1.1}
+.qprompt h2{font-size:clamp(30px,6vw,44px);margin-top:6px;overflow-wrap:anywhere}
+.qprompt p{color:var(--mute);margin:6px 0 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:64px;border-radius:14px;border:2px solid var(--line);border-bottom-width:5px;background:var(--card);font-weight:700;font-size:18px;padding:10px;text-align:center;overflow-wrap:anywhere}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+.fb{margin-top:16px;border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.no{background:var(--badbg);color:var(--bad)}
+.fb strong{font-size:20px}
+.fb .btn{flex:0 0 auto;min-width:150px}
+.listenbig{width:120px;height:120px;border-radius:50%;border:0;background:var(--p0);color:#fff;display:grid;place-items:center;margin:0 auto}
+.listenbig svg{width:56px;height:56px}
+.done{text-align:center;padding:30px 0}
+.done .big{font:700 clamp(56px,12vw,84px)/1 "Barlow Semi Condensed",system-ui,sans-serif;color:var(--red)}
+.breaker{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.inrow{display:flex;gap:8px}
+.inrow input{flex:1;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:8px 14px;font-size:18px}
+.bout{margin-top:16px;background:var(--card);border-radius:22px;padding:22px 16px;text-align:center;border:1px solid var(--line)}
+.bword{font:700 clamp(30px,7vw,52px)/1.1 "Barlow Semi Condensed",system-ui,sans-serif;overflow-wrap:anywhere}
+.bparts{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:8px;margin:16px 0 8px}
+.bparts .plus{align-self:center;color:var(--mute);font-weight:700}
+button.part{cursor:pointer}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ex button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:44px;font-size:15px;font-weight:700}
+.tip{font-size:15px;color:var(--mute)}
+.tip ol,.tip ul{padding-left:20px;margin:6px 0}
+.tip li{margin:4px 0}
+label{font-weight:700;font-size:15px;display:block;margin:10px 0 4px}
+select,textarea,.field{width:100%;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:10px 12px;font-size:16px;min-height:48px}
+textarea{min-height:180px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px}
+input[type=range]{width:100%;accent-color:var(--red);min-height:44px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.note{font-size:14px;color:var(--mute)}
+.warn{background:color-mix(in srgb,var(--gold) 30%,var(--card));border-radius:12px;padding:10px 12px;font-size:15px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes pop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
+.ticket.pop{animation:pop .25s ease-out}
+@media(max-width:760px){.learn,.breaker,.grid2{grid-template-columns:minmax(0,1fr)}.ticket{min-height:400px}}
+@media(max-width:600px){.stats .stat{padding:5px 9px}.stat b{font-size:19px}.tabs button{padding:10px 12px;font-size:15px}.opts{grid-template-columns:minmax(0,1fr)}.art{height:160px}.ticket::after{top:160px}.art .em{font-size:88px}.btn{font-size:16px;padding:8px 10px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="toprow">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="6" width="40" height="30" rx="5" fill="#fff"/><path d="M1 16h40" stroke="#d52b1e" stroke-width="2" stroke-dasharray="3 3"/><rect x="6" y="21" width="9" height="9" rx="1.5" fill="#000"/><rect x="15" y="21" width="9" height="9" rx="1.5" fill="#d52b1e"/><rect x="24" y="21" width="9" height="9" rx="1.5" fill="#ffcc00"/><rect x="6" y="9.5" width="18" height="3" rx="1.5" fill="#d52b1e"/></svg>
+      <div><h1>Reisekarten</h1><p>German &amp; Swiss travel phrases, tap to hear, works offline</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sStreak">0</b><span>day streak</span></div>
+      <div class="stat"><b id="sXp">0</b><span>XP</span></div>
+      <div class="stat"><b id="sKnown">0</b><span>learned</span></div>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-v="learn" aria-selected="true">Cards</button>
+    <button role="tab" data-v="quiz" aria-selected="false">Quiz</button>
+    <button role="tab" data-v="break" aria-selected="false">Word breaker</button>
+    <button role="tab" data-v="setup" aria-selected="false">Voice, decks &amp; offline</button>
+  </nav>
+</header>
+
+<main>
+  <div class="decks" id="decks" aria-label="Choose a deck"></div>
+
+  <section class="view" id="v-learn">
+    <div class="learn">
+      <div>
+        <div class="ticket" id="card" tabindex="0" role="button" aria-label="Flash card, tap to flip"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="bListen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>Listen</button>
+          <button class="btn" id="bSlow"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Slowly</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn again" id="bAgain">Again</button>
+          <button class="btn go" id="bGot">Got it</button>
+        </div>
+      </div>
+      <div class="side">
+        <div class="panel">
+          <h2 id="deckName">Deck</h2>
+          <p id="deckSub"></p>
+          <div class="meter" style="margin-top:10px"><i id="deckBar" style="width:0"></i></div>
+          <div class="count"><span id="deckPct">0% learned</span><span id="deckPos"></span></div>
+        </div>
+        <div class="panel">
+          <h2>How it works</h2>
+          <p>Tap the card to see the meaning, then press <b>Listen</b> and say it out loud. <b>Got it</b> moves a card up one step; after 3 steps it counts as learned. <b>Again</b> brings it back sooner.</p>
+          <p>Long words are coloured by their parts. Each colour is one small word you may already know.</p>
+          <div class="nav" style="margin-top:10px">
+            <button class="btn sm" id="bPrev">Previous</button>
+            <button class="btn sm" id="bShuffle">Shuffle</button>
+            <button class="btn sm" id="bNext">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-quiz" hidden><div class="quiz" id="quiz"></div></section>
+
+  <section class="view" id="v-break" hidden>
+    <div class="breaker">
+      <div>
+        <h2 style="font-size:34px">Break a long word apart</h2>
+        <p class="tip">Type any long German word you see on a sign or menu. It is split into the pieces it is built from, each with its meaning. Tap a piece to hear it.</p>
+        <form class="inrow" id="bForm">
+          <input id="bIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. Fahrkartenautomat" aria-label="German word">
+          <button class="btn red sm" type="submit">Break it</button>
+        </form>
+        <div class="bout" id="bOut"></div>
+      </div>
+      <div class="panel">
+        <h2>Try these</h2>
+        <div class="ex" id="bEx"></div>
+        <div class="tip" style="margin-top:14px"><b>Beginner trick:</b> in German the <b>last part</b> tells you what the thing is; the parts before it describe it. A <i>Hand-schuh</i> (hand-shoe) is a kind of shoe: a glove. Small joining letters like <b>s</b>, <b>n</b> or <b>en</b> are just glue between parts.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-setup" hidden>
+    <div class="grid2">
+      <div class="panel">
+        <h2>Voice</h2>
+        <label for="vSel">German voice</label>
+        <select id="vSel"></select>
+        <label for="vRate">Speed <span id="vRateL"></span></label>
+        <input type="range" id="vRate" min="0.5" max="1.2" step="0.05" value="0.9">
+        <div class="row"><button class="btn sm" id="vTest">Test: Grüezi! Guten Tag!</button></div>
+        <div id="vWarn"></div>
+        <div class="tip" style="margin-top:12px"><b>Get the voice to work without internet</b> (do this once, on Wi-Fi):
+          <ul>
+            <li><b>iPhone / iPad:</b> Settings, Accessibility, Spoken Content, Voices, German, then download a voice (e.g. Anna, Enhanced).</li>
+            <li><b>Android:</b> Settings, search "Text-to-speech", Speech Services by Google, settings gear, Install voice data, German (Deutsch).</li>
+            <li><b>Mac / Windows:</b> German voices are usually installed; on Windows add one in Settings, Time &amp; language, Speech.</li>
+          </ul>
+          Swiss cards use a Swiss (de-CH) voice when your phone has one. Phone voices speak standard German, so Swiss dialect words sound close but not exactly like a local.
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Use it offline</h2>
+        <div class="tip">
+          <ol>
+            <li><b>Best on Android:</b> open the app's web address in Chrome, tap the menu (three dots), then <b>Add to Home screen</b> / <b>Install app</b>. It then opens from its own icon and works with no internet.</li>
+            <li><b>Also works:</b> open this page once while online and keep the tab open. Everything (cards, pictures, quiz, word breaker) is inside the page, so it keeps working in airplane mode as long as you don't reload it.</li>
+            <li><b>Safest:</b> save the file <b>reisekarten.html</b> to your phone and open it from there; it needs no internet at all. On Android open it with Chrome from Files or Downloads. On iPhone, open it in an app that runs web pages from Files (Safari can't open local files directly).</li>
+            <li>Your progress, XP and custom decks are saved in this browser on this device.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Add your own deck</h2>
+        <p>For your next trip: one card per line, parts separated by <b>|</b>.<br>
+        <code>word | meaning | picture | say-it hint | parts</code><br>Parts look like <code>Haupt:main+bahn:railway+hof:yard</code>. Only the first two are needed.</p>
+        <label for="cName">Deck name</label>
+        <input class="field" id="cName" placeholder="e.g. Italy basics">
+        <label for="cLang">Spoken language</label>
+        <select id="cLang">
+          <option value="de-DE">German (Germany)</option><option value="de-CH">German (Switzerland)</option><option value="de-AT">German (Austria)</option><option value="fr-FR">French</option><option value="fr-CH">French (Switzerland)</option><option value="it-IT">Italian</option><option value="es-ES">Spanish</option><option value="pt-PT">Portuguese</option><option value="nl-NL">Dutch</option><option value="ja-JP">Japanese</option>
+        </select>
+        <label for="cText">Cards</label>
+        <textarea id="cText" spellcheck="false">Buongiorno | Good morning | ☀️ | bwon-JOR-no
+Grazie | Thank you | 🙏 | GRAH-tsee-eh
+Il conto, per favore | The bill, please | 🧾 | eel KON-to pair fa-VO-reh</textarea>
+        <div class="row" style="margin-top:10px"><button class="btn red sm" id="cSave">Save deck</button></div>
+        <p class="note">The three lines above are an example Italian deck; replace them with your own.</p>
+      </div>
+      <div class="panel">
+        <h2>Your decks &amp; progress</h2>
+        <div id="cList"></div>
+        <div class="row" style="margin-top:12px"><button class="btn again sm" id="rAll">Reset all progress</button></div>
+        <div id="rConfirm"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- DATA: one line per card: German | English | picture | say-it | parts ---------- */
+const BUILTIN=[
+{id:"basics",name:"Basics",en:"Hello, please, thank you",lang:"de-DE",cards:`
+Hallo|Hello|👋|HAH-loh
+Guten Morgen|Good morning|🌅|GOO-ten MOR-gen
+Guten Tag|Hello (good day)|☀️|GOO-ten tahk
+Guten Abend|Good evening|🌆|GOO-ten AH-bent
+Gute Nacht|Good night|🌙|GOO-teh nahkt
+Tschüss|Bye|👋|chooss
+Auf Wiedersehen|Goodbye (polite)|🤝|owf VEE-der-zay-en|Auf:on+Wieder:again+sehen:see
+Bitte|Please / You're welcome|🙏|BIT-teh
+Danke|Thank you|😊|DAHN-keh
+Danke schön|Thank you very much|💐|DAHN-keh shern
+Ja|Yes|✅|yah
+Nein|No|❌|nine
+Entschuldigung|Excuse me / Sorry|🙋|ent-SHOOL-dee-goong|Ent:away+schuld:guilt+igung:(noun ending)
+Es tut mir leid|I'm sorry|😔|es toot meer lite
+Ich verstehe nicht|I don't understand|🤷|ikh fair-SHTAY-eh nikht
+Sprechen Sie Englisch?|Do you speak English?|🗣️|SHPREH-khen zee ENG-lish
+Langsamer, bitte|Slower, please|🐢|LAHNG-zah-mer BIT-teh|Lang:long+sam:(-ish)+er:(-er)
+Ich heiße …|My name is …|🪪|ikh HY-seh
+Wie geht es Ihnen?|How are you? (polite)|🙂|vee gayt es EE-nen
+Gut, danke|Good, thanks|👍|goot DAHN-keh`},
+{id:"swiss",name:"Swiss",en:"Grüezi, Merci, Velo",lang:"de-CH",cards:`
+Grüezi|Hello (polite, Swiss)|🇨🇭|GROO-et-see
+Grüezi mitenand|Hello everyone (Swiss)|👨‍👩‍👧|GROO-et-see MIT-eh-nahnd|Grüezi:hello+mitenand:all together
+Hoi|Hi (casual, Swiss)|👋|hoy
+Sali|Hi (casual, Swiss)|😄|SAH-lee
+Merci|Thank you (Swiss)|🙏|MAIR-see
+Merci vielmal|Thanks a lot (Swiss)|💐|MAIR-see FEEL-mahl|Merci:thanks+viel:many+mal:times
+Uf Wiederluege|Goodbye (polite, Swiss)|🤝|oof VEE-der-loo-eh-geh|Uf:on+Wieder:again+luege:look
+Ade|Bye (Swiss)|👋|ah-DAY
+En Guete|Enjoy your meal (Swiss)|🍽️|en GOO-eh-teh
+Velo|Bicycle (Swiss)|🚲|VEH-loh
+Billett|Ticket (Swiss)|🎫|BEE-yet
+Natel|Mobile phone (Swiss)|📱|nah-TELL
+Poulet|Chicken (Swiss)|🍗|poo-LAY
+Gipfeli|Croissant (Swiss)|🥐|GIP-feh-lee
+Rüebli|Carrot (Swiss)|🥕|ROO-eb-lee
+Znüni|Mid-morning snack|🥨|TSNOO-nee|Z:at+nüni:nine o'clock
+Zvieri|Afternoon snack|🍎|TSFEE-eh-ree|Z:at+vieri:four o'clock
+Franken|Swiss franc (CHF)|🪙|FRAHN-ken
+Chuchichäschtli|Kitchen cupboard (fun test word)|🗄️|KHOO-khee-khesht-lee|Chuchi:kitchen+chäscht:cupboard+li:little`},
+{id:"food",name:"Food & drink",en:"Ordering and paying",lang:"de-DE",cards:`
+Die Speisekarte, bitte|The menu, please|📜|dee SHPY-zeh-kar-teh BIT-teh|Speise:food+karte:card
+Ich hätte gern …|I would like …|☝️|ikh HET-teh gairn
+Ein Wasser|A water|💧|ine VAH-ser
+Leitungswasser|Tap water|🚰|LY-toongs-vah-ser|Leitung:pipe+s:(glue)+wasser:water
+Ein Bier|A beer|🍺|ine beer
+Ein Kaffee|A coffee|☕|ine KAH-feh
+Brot|Bread|🍞|broht
+Käse|Cheese|🧀|KAY-zeh
+Wurst|Sausage|🌭|voorst
+Kartoffeln|Potatoes|🥔|kar-TOFF-eln
+Frühstück|Breakfast|🥐|FROO-shtook|Früh:early+stück:piece
+Mittagessen|Lunch|🥗|MIT-tahk-es-sen|Mit:mid+tag:day+essen:meal
+Abendessen|Dinner|🍝|AH-bent-es-sen|Abend:evening+essen:meal
+Vegetarisch|Vegetarian|🥦|veh-geh-TAH-rish
+Ohne Fleisch|Without meat|🚫|OH-neh flysh
+Schweinefleisch|Pork|🐖|SHVY-neh-flysh|Schwein:pig+e:(glue)+fleisch:meat
+Rindfleisch|Beef|🐄|RINT-flysh|Rind:cow+fleisch:meat
+Lecker!|Delicious!|😋|LEK-er
+Die Rechnung, bitte|The bill, please|🧾|dee REKH-noong BIT-teh
+Kann ich mit Karte zahlen?|Can I pay by card?|💳|kahn ikh mit KAR-teh TSAH-len`},
+{id:"travel",name:"Getting around",en:"Trains, signs, directions",lang:"de-DE",cards:`
+Bahnhof|Train station|🚉|BAHN-hohf|Bahn:railway+hof:yard
+Hauptbahnhof|Main train station|🏛️|HOWPT-bahn-hohf|Haupt:main+bahn:railway+hof:yard
+Zug|Train|🚆|tsook
+Gleis|Platform / track|🛤️|glice
+Fahrkarte|Ticket|🎫|FAR-kar-teh|Fahr:ride+karte:card
+Abfahrt|Departure|🛫|AHP-fart|Ab:off+fahrt:journey
+Ankunft|Arrival|🛬|AHN-koonft|An:at+kunft:coming
+Umsteigen|To change (trains)|🔁|OOM-shty-gen|Um:over+steigen:climb
+Verspätung|Delay|⏱️|fair-SHPAY-toong|Ver:(made)+spät:late+ung:(noun ending)
+Flughafen|Airport|✈️|FLOOK-hah-fen|Flug:flight+hafen:harbour
+Straßenbahn|Tram|🚋|SHTRAH-sen-bahn|Straße:street+n:(glue)+bahn:railway
+Bushaltestelle|Bus stop|🚏|BOOS-hahl-teh-shtel-leh|Bus:bus+halte:stop+stelle:place
+Wo ist …?|Where is …?|📍|voh ist
+Links|Left|⬅️|links
+Rechts|Right|➡️|rekhts
+Geradeaus|Straight ahead|⬆️|geh-rah-deh-OWS|Gerade:straight+aus:out
+Eingang|Entrance|🚪|INE-gahng|Ein:in+gang:way
+Ausgang|Exit|🏃|OWS-gahng|Aus:out+gang:way
+Toilette|Toilet|🚻|toy-LET-teh
+Einfach oder hin und zurück?|One-way or return?|↔️|INE-fakh OH-der hin oont tsoo-ROOK`},
+{id:"shop",name:"Hotel & shops",en:"Rooms, prices, money",lang:"de-DE",cards:`
+Ich habe eine Reservierung|I have a reservation|🏨|ikh HAH-beh INE-eh reh-zer-VEE-roong
+Zimmer|Room|🛏️|TSIM-mer
+Schlüssel|Key|🔑|SHLOOS-sel
+Wie viel kostet das?|How much is that?|🏷️|vee feel KOS-tet dahs
+Zu teuer|Too expensive|💸|tsoo TOY-er
+Geöffnet|Open|🟢|geh-ERF-net
+Geschlossen|Closed|🔴|geh-SHLOS-sen
+Supermarkt|Supermarket|🛒|ZOO-per-markt
+Apotheke|Pharmacy|💊|ah-poh-TAY-keh
+Geldautomat|Cash machine (ATM)|🏧|GELT-ow-toh-maht|Geld:money+automat:machine
+Bargeld|Cash|💵|BAR-gelt|Bar:cash+geld:money
+Fahrkartenautomat|Ticket machine|🎰|FAR-kar-ten-ow-toh-maht|Fahr:ride+karte:card+n:(glue)+automat:machine
+Sehenswürdigkeit|Sight / attraction|🏰|ZAY-ens-voor-dikh-kite|Sehen:seeing+s:(glue)+würdig:worthy+keit:(-ness)
+Reisepass|Passport|🛂|RY-zeh-pahs|Reise:travel+pass:pass
+Gepäck|Luggage|🧳|geh-PEK`},
+{id:"numbers",name:"Numbers & time",en:"1 to 100, today, tomorrow",lang:"de-DE",cards:`
+eins|one (1)|1️⃣|ines
+zwei|two (2)|2️⃣|tsvy
+drei|three (3)|3️⃣|dry
+vier|four (4)|4️⃣|feer
+fünf|five (5)|5️⃣|foonf
+sechs|six (6)|6️⃣|zex
+sieben|seven (7)|7️⃣|ZEE-ben
+acht|eight (8)|8️⃣|ahkht
+neun|nine (9)|9️⃣|noyn
+zehn|ten (10)|🔟|tsayn
+zwanzig|twenty (20)|🔢|TSVAHN-tsikh
+hundert|one hundred (100)|💯|HOON-dert
+heute|today|📅|HOY-teh
+morgen|tomorrow|🌄|MOR-gen
+gestern|yesterday|⏪|GES-tern
+Wie spät ist es?|What time is it?|🕒|vee shpayt ist es`},
+{id:"help",name:"Help",en:"Emergencies and health",lang:"de-DE",cards:`
+Hilfe!|Help!|🆘|HIL-feh
+Ich brauche einen Arzt|I need a doctor|🩺|ikh BROW-kheh INE-en artst
+Krankenhaus|Hospital|🏥|KRAHN-ken-hows|Kranke:sick+n:(glue)+haus:house
+Krankenwagen|Ambulance|🚑|KRAHN-ken-vah-gen|Kranke:sick+n:(glue)+wagen:car
+Polizei|Police|🚓|poh-lee-TSY
+Notruf 112|Emergency number 112 (Germany & Switzerland; Swiss ambulance also 144)|☎️|NOHT-roof|Not:emergency+ruf:call
+Ich habe mich verlaufen|I'm lost|🧭|ikh HAH-beh mikh fair-LOW-fen
+Ich bin allergisch gegen …|I'm allergic to …|🤧|ikh bin ah-LAIR-gish GAY-gen
+Feuer|Fire|🔥|FOY-er
+Wo ist die Apotheke?|Where is the pharmacy?|💊|voh ist dee ah-poh-TAY-keh`},
+{id:"long",name:"Long words",en:"Practise breaking them apart",lang:"de-DE",cards:`
+Wochenende|Weekend|🗓️|VOH-khen-en-deh|Woche:week+n:(glue)+ende:end
+Kühlschrank|Fridge|🧊|KOOL-shrahnk|Kühl:cool+schrank:cupboard
+Handschuh|Glove|🧤|HAHNT-shoo|Hand:hand+schuh:shoe
+Fußgängerzone|Pedestrian zone|🚶|FOOS-geng-er-tsoh-neh|Fuß:foot+gänger:walker+zone:zone
+Stadtrundfahrt|City tour|🚌|SHTAHT-roont-fart|Stadt:city+rund:round+fahrt:trip
+Lebensmittelgeschäft|Grocery store|🥫|LAY-bens-mit-tel-geh-sheft|Leben:life+s:(glue)+mittel:means+geschäft:shop
+Gepäckaufbewahrung|Left-luggage office|🧳|geh-PEK-owf-beh-vah-roong|Gepäck:luggage+auf:up+bewahrung:keeping
+Nichtraucher|Non-smoker|🚭|NIKHT-row-kher|Nicht:not+raucher:smoker
+Geschwindigkeitsbegrenzung|Speed limit|🚗|geh-SHVIN-dikh-kites-beh-GREN-tsoong|Geschwindig:speedy+keit:(-ness)+s:(glue)+begrenzung:limit
+Staubsauger|Vacuum cleaner|🧹|SHTOWP-zow-ger|Staub:dust+sauger:sucker
+Regenschirm|Umbrella|☂️|RAY-gen-sheerm|Regen:rain+schirm:shield
+Handy|Mobile phone (Germany)|📱|HEN-dee
+Hauptbahnhof|Main train station|🏛️|HOWPT-bahn-hohf|Haupt:main+bahn:railway+hof:yard
+Sehenswürdigkeit|Sight / attraction|🏰|ZAY-ens-voor-dikh-kite|Sehen:seeing+s:(glue)+würdig:worthy+keit:(-ness)`}
+];
+/* extra building blocks the word breaker knows, beyond the card parts */
+const EXTRA="Ab:off,An:at,Auf:up,Aus:out,Ein:in,Ver:(made),Vor:before,Nach:after,Über:over,Unter:under,Zu:to,Um:around,Be:(makes a verb),Ge:(past/group),Un:un-,Haus:house,Hof:yard,Bahn:railway,Zug:train,Platz:square,Weg:way,Straße:street,Markt:market,Kirche:church,Burg:castle,Berg:mountain,See:lake,Fluss:river,Stadt:city,Dorf:village,Tür:door,Tor:gate,Turm:tower,Brücke:bridge,Insel:island,Wald:forest,Garten:garden,Kinder:children,Kind:child,Mann:man,Frau:woman,Tag:day,Nacht:night,Woche:week,Jahr:year,Zeit:time,Uhr:clock,Wasser:water,Fleisch:meat,Fisch:fish,Brot:bread,Kuchen:cake,Wein:wine,Bier:beer,Milch:milk,Ei:egg,Apfel:apple,Kartoffel:potato,Salat:salad,Suppe:soup,Käse:cheese,Wurst:sausage,Fahrt:trip,Fahr:ride,Flug:flight,Hafen:harbour,Karte:card,Geld:money,Preis:price,Kasse:till,Laden:shop,Zimmer:room,Bett:bed,Hotel:hotel,Halte:stop,Stelle:place,Ausgang:exit,Eingang:entrance,Not:emergency,Kranken:sick,Licht:light,Sonne:sun,Regen:rain,Schnee:snow,Wetter:weather,Auto:car,Rad:wheel,Fahrrad:bicycle,Schiff:ship,Wagen:car,Gang:way,Raum:room,Schloss:castle/lock,Hand:hand,Kopf:head,Fuß:foot,Herz:heart,Groß:big,Klein:small,Alt:old,Neu:new,Hoch:high,Tief:deep,Lang:long,Kurz:short,Rund:round,Haupt:main,Ober:upper,Mittel:middle/means,Mittag:midday,Abend:evening,Morgen:morning,Früh:early,Spät:late,Ende:end,Anfang:start,Reise:travel,Pass:pass,Schein:note/slip,Stück:piece,Zone:zone,Information:information,Bus:bus,Halt:stop,Kühl:cool,Schrank:cupboard,Schuh:shoe,Sauger:sucker,Staub:dust,Schirm:shield,Rauch:smoke,Raucher:smoker,Nicht:not,Ung:(noun ending),Heit:(-ness),Keit:(-ness),Schaft:(-ship),Lich:(-ly),Ig:(-y),Isch:(-ish),Chen:little,Lein:little,Li:little,Er:(person/thing),In:(female),Bar:(-able),Los:(-less),Voll:full,Frei:free,Eis:ice,Schokolade:chocolate,Hütte:hut,Seil:rope,Bahnsteig:platform,Steig:path,Gleis:track,Ticket:ticket,Automat:machine,Speise:food,Getränk:drink,Getränke:drinks,Bäckerei:bakery,Apotheke:pharmacy,Polizei:police,Rat:council,Rathaus:town hall,Museum:museum,Kunst:art,Dom:cathedral,Alt:old,Gast:guest,Hof:courtyard,Wirt:landlord,Schaft:(-ship),Sicht:view,Aussicht:view,Punkt:point,Spitze:peak,Gipfel:summit,Tal:valley,Kanton:canton,Post:post,Amt:office,Büro:office,Ort:place,Ausweis:ID card,Kontrolle:check,Sperre:block,Umleitung:detour,Leitung:pipe/line,Gefahr:danger,Strasse:street (Swiss spelling),Gasse:lane,Ufer:shore,Quai:quay,Seilbahn:cable car,Bergbahn:mountain railway,Schiff:boat,Station:station,Verboten:forbidden,Achtung:attention";
+
+/* ---------- STATE ---------- */
+const KEY="reisekarten.v1";
+let S={box:{},xp:0,days:[],custom:[],deck:"basics",voice:"",rate:0.9,seen:{}};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function parseCards(deck,text){
+  return text.split("\n").map(l=>l.trim()).filter(l=>l&&l.includes("|")).map(l=>{
+    const f=l.split("|").map(x=>x.trim());
+    const parts=(f[4]||"").split("+").filter(Boolean).map(p=>{const i=p.indexOf(":");return i<0?{t:p,m:""}:{t:p.slice(0,i).trim(),m:p.slice(i+1).trim()}});
+    return {id:deck.id+":"+f[0],de:f[0],en:f[1]||"",pic:f[2]||"",say:f[3]||"",parts,lang:deck.lang}
+  }).filter(c=>c.de&&c.en)
+}
+let DECKS=[];
+function buildDecks(){
+  DECKS=BUILTIN.concat(S.custom.map(c=>({id:c.id,name:c.name,en:"Your deck",lang:c.lang,cards:c.text,custom:true}))).map(d=>Object.assign({},d,{list:parseCards(d,d.cards)}));
+  if(!DECKS.find(d=>d.id===S.deck))S.deck="basics";
+}
+const deck=()=>DECKS.find(d=>d.id===S.deck);
+const lvl=c=>S.box[c.id]||0;
+
+/* ---------- STATS ---------- */
+function touchDay(){const t=today();if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400)}}
+function streak(){
+  const set=new Set(S.days);let n=0;const d=new Date();
+  if(!set.has(today()))d.setDate(d.getDate()-1);
+  for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(set.has(k)){n++;d.setDate(d.getDate()-1)}else break}
+  return n
+}
+function stats(){
+  $("sStreak").textContent=streak();$("sXp").textContent=S.xp;
+  let k=0;DECKS.forEach(d=>d.list.forEach(c=>{if(lvl(c)>=3)k++}));$("sKnown").textContent=k;
+}
+let tt;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1600)}
+
+/* ---------- SPEECH ---------- */
+const synth=window.speechSynthesis;let voices=[];
+function loadVoices(){
+  if(!synth)return;voices=synth.getVoices();
+  const sel=$("vSel");const de=voices.filter(v=>/^de/i.test(v.lang));
+  sel.innerHTML='<option value="">Automatic (best match)</option>'+de.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})${v.localService?"":" , needs internet"}</option>`).join("");
+  sel.value=S.voice;if(sel.value!==S.voice)sel.value="";
+  $("vWarn").innerHTML=!synth?'<div class="warn">Sound can\'t play here. This happens inside the Claude app\'s viewer. Open this page\'s link in Chrome (or Safari) to hear the words.</div>':(voices.length&&!de.length?'<div class="warn">No German voice found on this device yet. See the steps below to add one.</div>':"")+
+    (synth?`<p class="note">Sound check: ${de.length} German voice${de.length===1?"":"s"} found (${de.filter(v=>v.localService).length} work offline), ${voices.length} voices in total.</p>`:"");
+}
+function pickVoice(lang){
+  if(S.voice&&/^de/.test(lang)){const v=voices.find(v=>v.voiceURI===S.voice);if(v&&lang!=="de-CH")return v}
+  const L=lang.toLowerCase(),base=L.split("-")[0];
+  const m=voices.filter(v=>v.lang.toLowerCase().replace("_","-")===L);
+  const b=voices.filter(v=>v.lang.toLowerCase().startsWith(base));
+  const pref=a=>a.find(v=>v.localService)||a[0];
+  return pref(m)||(S.voice&&base==="de"&&voices.find(v=>v.voiceURI===S.voice))||pref(b)||null
+}
+/* Android Chrome quirks handled here: voice list loads late, cancel() right before speak() can swallow the
+   new sentence, a paused engine needs resume(), utterances can be garbage-collected mid-speech, and an
+   unsupported locale (de-CH) or an online-only voice can fail silently. On any failure we retry once with
+   the phone's default German voice. */
+let curU=null,lastProblem="";
+function speak(text,lang,slow,retry){
+  if(!synth){toast("No sound in this viewer (e.g. inside the Claude app). Open the link in Chrome.");return}
+  if(!voices.length)voices=synth.getVoices();
+  const t=text.replace(/…|\.\.\./g,"").replace(/\(.*?\)/g,"").trim();
+  const want=lang||"de-DE";
+  const v=retry?null:pickVoice(want);
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang=v?v.lang.replace("_","-"):(/^de/i.test(want)?"de-DE":want);
+  if(v)u.voice=v;
+  u.rate=slow?Math.max(0.45,S.rate*0.6):S.rate;u.volume=1;
+  let started=false;
+  u.onstart=()=>{started=true;lastProblem=""};
+  u.onerror=e=>{if(e.error==="interrupted"||e.error==="canceled"||curU!==u)return;
+    lastProblem=e.error||"unknown";if(!retry)speak(text,lang,slow,true);else toast("No sound ("+lastProblem+"). Open the Voice tab for help.")};
+  curU=u;window.__u=u;
+  const go=()=>{try{synth.resume()}catch(e){}synth.speak(u)};
+  if(synth.speaking||synth.pending){synth.cancel();setTimeout(go,150)}else go();
+  setTimeout(()=>{if(started||curU!==u)return;
+    if(!retry){synth.cancel();setTimeout(()=>speak(text,lang,slow,true),100)}
+    else{lastProblem=lastProblem||"no sound started";toast("No sound? Turn up media volume, then check the Voice tab.")}},2500);
+}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices}else loadVoices();
+
+/* ---------- DECK CHIPS ---------- */
+function renderDecks(){
+  $("decks").innerHTML=DECKS.map(d=>`<button class="chip" data-d="${esc(d.id)}" aria-pressed="${d.id===S.deck}"><span class="n">${d.list.length}</span>${esc(d.name)}</button>`).join("");
+}
+$("decks").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;S.deck=b.dataset.d;save();renderDecks();startDeck();if(view==="quiz")newQuiz()});
+
+/* ---------- COLOURED WORD ---------- */
+const isGlue=p=>/^\(.*\)$/.test(p.m)&&p.t.length<=2&&/glue/.test(p.m);
+function colorWord(c){
+  if(!c.parts.length)return esc(c.de);
+  /* find where the parts sit inside the phrase (spaces allowed between parts) and colour only those letters */
+  const w=c.de,lw=w.toLowerCase();
+  for(let st=0;st<w.length;st++){
+    let pos=st,ok=true;const spans=[];
+    for(const p of c.parts){
+      while(pos>st&&lw[pos]===" ")pos++;
+      const t=p.t.toLowerCase();
+      if(lw.startsWith(t,pos)){spans.push([pos,pos+t.length,p]);pos+=t.length}else{ok=false;break}
+    }
+    if(!ok)continue;
+    let k=0,html=esc(w.slice(0,st)),last=st;
+    spans.forEach(([a,b,p])=>{html+=esc(w.slice(last,a));html+=isGlue(p)?`<span class="lnk">${esc(w.slice(a,b))}</span>`:`<span class="pt${(k++)%5}">${esc(w.slice(a,b))}</span>`;last=b});
+    return html+esc(w.slice(last));
+  }
+  return esc(w)
+}
+function partChips(parts,tag){
+  let k=0;
+  return parts.map(p=>{const g=isGlue(p);const cls=g?"lnk":"pt"+((k++)%5);return `<${tag} class="part ${cls}" ${tag==="button"?`type="button" data-say="${esc(p.t)}"`:""}><b>${esc(p.t.toLowerCase())}</b><small>${esc(p.m||"?")}</small></${tag}>`}).join('<span class="plus">+</span>')
+}
+
+/* ---------- LEARN ---------- */
+let queue=[],qi=0;
+function startDeck(){
+  const d=deck();
+  queue=shuffle(d.list.slice()).sort((a,b)=>lvl(a)-lvl(b));qi=0;renderCard();deckInfo();
+}
+function deckInfo(){
+  const d=deck();const n=d.list.length,k=d.list.filter(c=>lvl(c)>=3).length;
+  $("deckName").textContent=d.name;$("deckSub").textContent=d.en+(d.lang==="de-CH"?" · spoken with a Swiss voice if available":"");
+  const pct=n?Math.round(k/n*100):0;$("deckBar").style.width=pct+"%";$("deckPct").textContent=`${pct}% learned (${k} of ${n})`;
+  $("deckPos").textContent=queue.length?`card ${qi+1} of ${queue.length}`:"";
+}
+function renderCard(){
+  const c=queue[qi];const el=$("card");
+  if(!c){el.innerHTML='<div class="face"><div class="en">This deck is empty.</div></div>';return}
+  const L=lvl(c);
+  const lit=c.parts.filter(p=>!isGlue(p)).map(p=>p.m).join(" + ");
+  el.className="ticket";
+  el.innerHTML=`<div class="art"><span class="tag ${c.lang==="de-CH"?"ch":""}">${c.lang==="de-CH"?"Swiss":esc(deck().name)}</span><span class="lvl" title="Progress">${[1,2,3].map(i=>`<i class="${L>=i?"on":""}"></i>`).join("")}</span><span class="em">${esc(c.pic||"💬")}</span></div>
+  <div class="face"><div class="de" lang="${esc(c.lang)}">${colorWord(c)}</div>
+  <div class="hintflip">Tap to see the meaning</div>
+  <div class="back" style="flex-direction:column;gap:8px"><div class="en">${esc(c.en)}</div>
+  ${c.say?`<div class="say">Say it: <b>${esc(c.say)}</b></div>`:""}
+  ${c.parts.length>1?`<div class="parts">${partChips(c.parts,"span")}</div><div class="lit">Literally: ${esc(lit)}</div>`:""}</div></div>`;
+  deckInfo();
+}
+function flip(){const el=$("card");el.classList.toggle("flipped");if(el.classList.contains("flipped")){const c=queue[qi];if(c&&!S.seen[c.id]){S.seen[c.id]=1;speak(c.de,c.lang)}}}
+function step(d){if(!queue.length)return;qi=(qi+d+queue.length)%queue.length;renderCard();const el=$("card");el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}
+function grade(ok){
+  const c=queue[qi];if(!c)return;
+  if(ok){const n=Math.min(3,lvl(c)+1);S.box[c.id]=n;S.xp+=n===3?10:5;if(n===3)toast("Learned: "+c.de)}
+  else{S.box[c.id]=0;queue.splice(Math.min(queue.length,qi+4),0,c)}
+  touchDay();save();stats();step(1);
+}
+$("card").addEventListener("click",flip);
+$("card").addEventListener("keydown",e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}});
+$("bListen").onclick=()=>{const c=queue[qi];if(c)speak(c.de,c.lang)};
+$("bSlow").onclick=()=>{const c=queue[qi];if(c)speak(c.de,c.lang,true)};
+$("bGot").onclick=()=>grade(true);$("bAgain").onclick=()=>grade(false);
+$("bPrev").onclick=()=>step(-1);$("bNext").onclick=()=>step(1);
+$("bShuffle").onclick=()=>{shuffle(queue);qi=0;renderCard()};
+document.addEventListener("keydown",e=>{if(view!=="learn"||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+
+/* ---------- QUIZ ---------- */
+let Q=null;
+const spk='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+function newQuiz(missed){
+  const d=deck();const pool=d.list;
+  if(pool.length<4){$("quiz").innerHTML='<div class="done"><h2>Add at least 4 cards to this deck to quiz it.</h2></div>';return}
+  const src=missed&&missed.length?missed:shuffle(pool.slice()).sort((a,b)=>lvl(a)-lvl(b)).slice(0,10);
+  const types=synth?["de","en","listen"]:["de","en"];
+  Q={items:shuffle(src.slice()).map((c,i)=>({c,type:types[i%types.length]})),i:0,right:0,miss:[],answered:false};
+  shuffle(Q.items);renderQ();
+}
+function renderQ(){
+  const it=Q.items[Q.i];const c=it.c;const d=deck();
+  const others=shuffle(d.list.filter(x=>x.id!==c.id&&x.en!==c.en)).slice(0,3);
+  const opts=shuffle([c,...others]);it.opts=opts;
+  const showDe=it.type==="en";
+  let prompt;
+  if(it.type==="de")prompt=`<div class="em">${esc(c.pic)}</div><h2 lang="${esc(c.lang)}">${colorWord(c)}</h2><p>What does this mean?</p>`;
+  else if(it.type==="en")prompt=`<div class="em">${esc(c.pic)}</div><h2>${esc(c.en)}</h2><p>Pick the German</p>`;
+  else prompt=`<button class="listenbig" id="qPlay" aria-label="Play again">${spk}</button><p>Listen, then pick the meaning</p>`;
+  $("quiz").innerHTML=`<div class="qhead"><button class="btn sm" id="qQuit">Restart</button><div class="meter"><i style="width:${Q.i/Q.items.length*100}%"></i></div><b>${Q.i+1}/${Q.items.length}</b></div>
+  <div class="qprompt">${prompt}</div>
+  <div class="opts">${opts.map((o,j)=>`<button class="opt" data-j="${j}" ${showDe?`lang="${esc(o.lang)}"`:""}>${esc(showDe?o.de:o.en)}</button>`).join("")}</div><div id="qFb"></div>`;
+  Q.answered=false;
+  if(it.type==="listen"){setTimeout(()=>speak(c.de,c.lang),250);$("qPlay").onclick=()=>speak(c.de,c.lang)}
+  if(it.type==="de")$("quiz").querySelector(".qprompt h2").onclick=()=>speak(c.de,c.lang);
+  $("qQuit").onclick=()=>newQuiz();
+  $("quiz").querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.j));
+}
+function answer(j){
+  if(Q.answered)return;Q.answered=true;
+  const it=Q.items[Q.i];const c=it.c;const ok=it.opts[j].id===c.id;
+  const btns=$("quiz").querySelectorAll(".opt");
+  btns.forEach((b,k)=>{if(it.opts[k].id===c.id)b.classList.add("right");else if(k===j)b.classList.add("wrong")});
+  if(ok){Q.right++;S.xp+=10;S.box[c.id]=Math.min(3,lvl(c)+1)}else{Q.miss.push(c);S.box[c.id]=0}
+  touchDay();save();stats();
+  speak(c.de,c.lang);
+  $("qFb").innerHTML=`<div class="fb ${ok?"ok":"no"}"><div><strong>${ok?"Richtig! Correct!":"Not quite"}</strong><div>${esc(c.de)} = ${esc(c.en)}${c.say?` · say <b>${esc(c.say)}</b>`:""}</div></div><button class="btn ${ok?"go":"red"}" id="qNext">Continue</button></div>`;
+  $("qNext").onclick=nextQ;$("qNext").focus();
+}
+function nextQ(){
+  Q.i++;
+  if(Q.i<Q.items.length){renderQ();return}
+  const n=Q.items.length,pct=Math.round(Q.right/n*100);S.xp+=Q.right===n?20:0;save();stats();
+  $("quiz").innerHTML=`<div class="done"><div class="big">${Q.right}/${n}</div><h2 style="font-size:34px;margin:10px 0">${pct===100?"Perfekt! A flawless round.":pct>=70?"Sehr gut! Very good.":"Gut gemacht! Keep going."}</h2>
+  <p class="tip">${Q.right*10+(Q.right===n?20:0)} XP earned this round.</p>
+  ${Q.miss.length?`<p class="tip">To review: ${Q.miss.map(c=>`<b>${esc(c.de)}</b>`).join(", ")}</p>`:""}
+  <div class="row" style="max-width:460px;margin:18px auto 0">${Q.miss.length?'<button class="btn red" id="qMiss">Practise mistakes</button>':""}<button class="btn go" id="qAgain">New round</button></div></div>`;
+  const missed=Q.miss.slice();
+  if(missed.length)$("qMiss").onclick=()=>newQuiz(missed.length>=4?missed:missed.concat(shuffle(deck().list.filter(c=>!missed.includes(c))).slice(0,4-missed.length)));
+  $("qAgain").onclick=()=>newQuiz();
+}
+
+/* ---------- WORD BREAKER ---------- */
+const DICT=new Map();
+function addPiece(t,m){const k=t.toLowerCase();if(k&&!DICT.has(k))DICT.set(k,m)}
+function buildDict(){
+  DICT.clear();
+  DECKS.forEach(d=>d.list.forEach(c=>{c.parts.forEach(p=>{if(!isGlue(p))addPiece(p.t,p.m)});if(!c.parts.length&&!/\s/.test(c.de)&&c.de.length>2)addPiece(c.de.replace(/[!?.,]/g,""),c.en)}));
+  EXTRA.split(",").forEach(x=>{const i=x.indexOf(":");addPiece(x.slice(0,i),x.slice(i+1))});
+}
+const GLUE=["s","es","n","en","e","er"];
+function breakWord(w){
+  const s=w.toLowerCase().replace(/[^a-zäöüß]/g,"");const n=s.length;
+  if(!n)return[];
+  const best=Array(n+1).fill(null);best[0]={cost:0,parts:[]};
+  for(let i=0;i<n;i++){
+    if(!best[i])continue;
+    const add=(j,piece,cost)=>{const c=best[i].cost+cost;if(!best[j]||c<best[j].cost)best[j]={cost:c,parts:best[i].parts.concat([piece])}};
+    for(let j=i+2;j<=n;j++){const sub=s.slice(i,j);if(DICT.has(sub))add(j,{t:sub,m:DICT.get(sub)},1+(sub.length<3?0.6:0))}
+    if(i>0)GLUE.forEach(g=>{if(s.startsWith(g,i))add(i+g.length,{t:g,m:"(glue)"},1.4)});
+    add(i+1,{t:s[i],m:"",u:1},2.5);
+  }
+  /* merge unknown letters together, and swallow "glue" that sits next to unknown letters */
+  let out=best[n].parts.map(p=>Object.assign({},p));
+  for(let changed=true;changed;){changed=false;
+    for(let i=0;i<out.length-1;i++){const a=out[i],b=out[i+1];
+      if((a.u&&(b.u||b.m==="(glue)"))||(b.u&&a.m==="(glue)")){out.splice(i,2,{t:a.t+b.t,m:"",u:1});changed=true;break}}}
+  return out.map(p=>p.u?{t:p.t,m:"?"}:p);
+}
+function showBreak(w){
+  w=w.trim();const out=$("bOut");
+  if(!w){out.innerHTML='<p class="tip">Type a word above, or tap one of the examples.</p>';return}
+  const known=DECKS.flatMap(d=>d.list).find(c=>c.de.toLowerCase()===w.toLowerCase()&&c.parts.length);
+  const parts=known?known.parts:breakWord(w);
+  const meaning=known?known.en:"";
+  const glued=parts.map(p=>p.t).join("");
+  const word=w.charAt(0).toUpperCase()+w.slice(1);
+  let k=0;
+  const colored=parts.map((p,i)=>{const t=i===0?p.t.charAt(0).toUpperCase()+p.t.slice(1).toLowerCase():p.t.toLowerCase();return isGlue(p)?`<span class="lnk">${esc(t)}</span>`:`<span class="pt${(k++)%5}">${esc(t)}</span>`}).join("");
+  const unknown=parts.some(p=>p.m==="?");
+  const lit=parts.filter(p=>!isGlue(p)).map(p=>p.m==="?"?"…":p.m).join(" + ");
+  out.innerHTML=`<div class="bword" lang="de">${glued.length===w.replace(/[^A-Za-zÄÖÜäöüß]/g,"").length?colored:esc(word)}</div>
+  <div class="bparts">${partChips(parts,"button")}</div>
+  <div class="lit">Literally: ${esc(lit)}</div>${meaning?`<div class="en" style="margin-top:6px">${esc(meaning)}</div>`:""}
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" id="bSayAll">${spk}Hear the whole word</button><button class="btn sm" id="bSaySlow">Slowly, part by part</button></div>
+  ${unknown?'<p class="note">Pieces marked ? aren\'t in the built-in list yet, so the split is a best guess.</p>':""}`;
+  $("bSayAll").onclick=()=>speak(word,"de-DE");
+  $("bSaySlow").onclick=()=>speak(parts.filter(p=>!isGlue(p)).map(p=>p.t).join(", "),"de-DE",true);
+  out.querySelectorAll("button.part").forEach(b=>b.onclick=()=>speak(b.dataset.say,"de-DE",true));
+}
+$("bForm").addEventListener("submit",e=>{e.preventDefault();showBreak($("bIn").value)});
+function renderExamples(){
+  const ex=["Hauptbahnhof","Fahrkartenautomat","Sehenswürdigkeit","Geschwindigkeitsbegrenzung","Lebensmittelgeschäft","Krankenhaus","Bushaltestelle","Gepäckaufbewahrung","Stadtrundfahrt","Rathaus","Aussichtspunkt","Schokoladenkuchen"];
+  $("bEx").innerHTML=ex.map(w=>`<button type="button">${esc(w)}</button>`).join("");
+  $("bEx").onclick=e=>{const b=e.target.closest("button");if(b){$("bIn").value=b.textContent;showBreak(b.textContent)}};
+}
+
+/* ---------- SETUP: voice, custom decks ---------- */
+$("vSel").onchange=e=>{S.voice=e.target.value;save()};
+$("vRate").value=S.rate;$("vRateL").textContent="("+S.rate+"x)";
+$("vRate").oninput=e=>{S.rate=+e.target.value;$("vRateL").textContent="("+S.rate+"x)";save()};
+$("vTest").onclick=()=>{loadVoices();speak("Grüezi! Guten Tag!","de-DE")};
+function renderCustom(){
+  const all=DECKS.map(d=>{const n=d.list.length,k=d.list.filter(c=>lvl(c)>=3).length;return `<div class="row" style="align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(d.name)}</b> <span class="note">${k}/${n} learned · ${esc(d.lang)}</span></span>${d.custom?`<button class="btn again sm" data-del="${esc(d.id)}">Delete</button>`:""}</div>`}).join("");
+  $("cList").innerHTML=all;
+  $("cList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.custom=S.custom.filter(c=>c.id!==b.dataset.del);save();refreshAll();toast("Deck deleted")});
+}
+$("cSave").onclick=()=>{
+  const name=$("cName").value.trim()||"My deck",text=$("cText").value,lang=$("cLang").value;
+  const id="c"+Date.now().toString(36);
+  const n=parseCards({id,lang},text).length;
+  if(!n){toast("Add at least one line like: word | meaning");return}
+  S.custom.push({id,name,lang,text});S.deck=id;save();refreshAll();toast(`Saved "${name}" with ${n} cards`);
+};
+$("rAll").onclick=()=>{$("rConfirm").innerHTML='<div class="warn">Erase XP, streak and every card\'s progress? <div class="row" style="margin-top:8px"><button class="btn again sm" id="rYes">Yes, reset</button><button class="btn sm" id="rNo">Keep it</button></div></div>';
+  $("rYes").onclick=()=>{S.box={};S.xp=0;S.days=[];S.seen={};save();$("rConfirm").innerHTML="";refreshAll();toast("Progress reset")};
+  $("rNo").onclick=()=>$("rConfirm").innerHTML=""};
+
+/* ---------- TABS ---------- */
+let view="learn";
+function show(v){
+  view=v;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
+  ["learn","quiz","break","setup"].forEach(x=>$("v-"+x).hidden=x!==v);
+  $("decks").style.display=(v==="learn"||v==="quiz")?"":"none";
+  if(v==="quiz")newQuiz();
+  if(v==="setup")renderCustom();
+  if(v==="break"&&!$("bOut").innerHTML)showBreak("Hauptbahnhof");
+}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)});
+
+function refreshAll(){buildDecks();buildDict();renderDecks();startDeck();stats();renderCustom()}
+refreshAll();renderExamples();
+/* offline install: works when hosted over https, ignored elsewhere */
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
