@@ -258,11 +258,9 @@ input[type=range]{width:100%;accent-color:var(--red);min-height:44px}
           <option value="de-DE">German (Germany)</option><option value="de-CH">German (Switzerland)</option><option value="de-AT">German (Austria)</option><option value="fr-FR">French</option><option value="fr-CH">French (Switzerland)</option><option value="it-IT">Italian</option><option value="es-ES">Spanish</option><option value="pt-PT">Portuguese</option><option value="nl-NL">Dutch</option><option value="ja-JP">Japanese</option>
         </select>
         <label for="cText">Cards</label>
-        <textarea id="cText" spellcheck="false">Buongiorno | Good morning | ☀️ | bwon-JOR-no
-Grazie | Thank you | 🙏 | GRAH-tsee-eh
-Il conto, per favore | The bill, please | 🧾 | eel KON-to pair fa-VO-reh</textarea>
+        <textarea id="cText" spellcheck="false"></textarea>
         <div class="row" style="margin-top:10px"><button class="btn red sm" id="cSave">Save deck</button></div>
-        <p class="note">The three lines above are an example Italian deck; replace them with your own.</p>
+        <p class="note">Type or paste your own cards in the box. The grey example in it is only a hint and changes with the language you pick; it isn't saved.</p>
       </div>
       <div class="panel">
         <h2>Your decks &amp; progress</h2>
@@ -698,12 +696,25 @@ function renderCustom(){
   $("cList").innerHTML=all;
   $("cList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.custom=S.custom.filter(c=>c.id!==b.dataset.del);save();refreshAll();toast("Deck deleted")});
 }
+const EXAMPLES={
+"de-DE":"Moin | Hi (northern Germany) | 👋 | moyn\nBrötchen | Bread roll | 🥖 | BRERT-khen\nKaffeehaus | Coffee house | ☕ | KAH-feh-hows | Kaffee:coffee+haus:house",
+"de-CH":"Grüessech | Hello (Bern) | 👋 | GROO-eh-sekh\nRüebli | Carrot | 🥕 | ROO-eb-lee",
+"de-AT":"Servus | Hi / Bye (Austria) | 👋 | ZAIR-voos\nGrüß Gott | Hello (Austria, polite) | 🙏 | grooss got\nKaffeehaus | Coffee house | ☕ | KAH-feh-hows | Kaffee:coffee+haus:house",
+"fr-FR":"Bonjour | Hello | 👋 | bon-ZHOOR\nMerci | Thank you | 🙏 | mair-SEE",
+"fr-CH":"Bonjour | Hello | 👋 | bon-ZHOOR\nSeptante | Seventy (Swiss French) | 7️⃣ | sep-TAHNT",
+"it-IT":"Buongiorno | Good morning | ☀️ | bwon-JOR-no\nGrazie | Thank you | 🙏 | GRAH-tsee-eh",
+"es-ES":"Hola | Hello | 👋 | OH-lah\nGracias | Thank you | 🙏 | GRAH-see-ahs",
+"pt-PT":"Olá | Hello | 👋 | oh-LAH\nObrigado | Thank you | 🙏 | oh-bree-GAH-doo",
+"nl-NL":"Hallo | Hello | 👋 | HAH-loh\nDank je | Thanks | 🙏 | dahnk yuh",
+"ja-JP":"こんにちは | Hello | 👋 | kon-NEE-chee-wah\nありがとう | Thank you | 🙏 | ah-ree-GAH-toh"};
+const setEx=()=>{$("cText").placeholder="For example:\n"+(EXAMPLES[$("cLang").value]||EXAMPLES["de-DE"])};
+$("cLang").onchange=setEx;setEx();
 $("cSave").onclick=()=>{
   const name=$("cName").value.trim()||"My deck",text=$("cText").value,lang=$("cLang").value;
   const id="c"+Date.now().toString(36);
   const n=parseCards({id,lang},text).length;
   if(!n){toast("Add at least one line like: word | meaning");return}
-  S.custom.push({id,name,lang,text});S.deck=id;save();refreshAll();toast(`Saved "${name}" with ${n} cards`);
+  S.custom.push({id,name,lang,text});S.deck=id;save();refreshAll();$("cText").value="";$("cName").value="";toast(`Saved "${name}" with ${n} cards. Find it in the deck list.`);
 };
 $("rAll").onclick=()=>{$("rConfirm").innerHTML='<div class="warn">Erase XP, streak and every card\'s progress? <div class="row" style="margin-top:8px"><button class="btn again sm" id="rYes">Yes, reset</button><button class="btn sm" id="rNo">Keep it</button></div></div>';
   $("rYes").onclick=()=>{S.box={};S.xp=0;S.days=[];S.seen={};save();$("rConfirm").innerHTML="";refreshAll();toast("Progress reset")};

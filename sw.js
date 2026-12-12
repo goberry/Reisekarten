@@ -1,5 +1,5 @@
 /* Reisekarten offline cache: bump VERSION when files change */
-const VERSION = "reisekarten-v3";
+const VERSION = "reisekarten-v4";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
