@@ -482,10 +482,8 @@ function pickVoice(lang){
   const pref=a=>a.find(v=>v.localService)||a[0];
   return pref(m)||(S.voice&&base==="de"&&voices.find(v=>v.voiceURI===S.voice))||pref(b)||null
 }
-/* Android Chrome quirks handled here: voice list loads late, cancel() right before speak() can swallow the
-   new sentence, a paused engine needs resume(), utterances can be garbage-collected mid-speech, and an
-   unsupported locale (de-CH) or an online-only voice can fail silently. On any failure we retry once with
-   the phone's default German voice. */
+/* Speech: one voice per phrase, no automatic re-speaking (that caused choppy, mixed-voice audio).
+   Keeps a reference so Android can't drop the sentence mid-way, and retries once only on a real error. */
 let curU=null,lastProblem="";
 function speak(text,lang,slow,retry){
   if(!synth){toast("No sound in this viewer (e.g. inside the Claude app). Open the link in Chrome.");return}
@@ -497,16 +495,14 @@ function speak(text,lang,slow,retry){
   u.lang=v?v.lang.replace("_","-"):(/^de/i.test(want)?"de-DE":want);
   if(v)u.voice=v;
   u.rate=slow?Math.max(0.45,S.rate*0.6):S.rate;u.volume=1;
-  let started=false;
-  u.onstart=()=>{started=true;lastProblem=""};
+  u.onstart=()=>{lastProblem=""};
   u.onerror=e=>{if(e.error==="interrupted"||e.error==="canceled"||curU!==u)return;
-    lastProblem=e.error||"unknown";if(!retry)speak(text,lang,slow,true);else toast("No sound ("+lastProblem+"). Open the Voice tab for help.")};
+    lastProblem=e.error||"unknown";if(!retry)speak(text,lang,slow,true);else toast("No sound ("+lastProblem+"). Check media volume and the Voice tab.")};
   curU=u;window.__u=u;
-  const go=()=>{try{synth.resume()}catch(e){}synth.speak(u)};
-  if(synth.speaking||synth.pending){synth.cancel();setTimeout(go,150)}else go();
-  setTimeout(()=>{if(started||curU!==u)return;
-    if(!retry){synth.cancel();setTimeout(()=>speak(text,lang,slow,true),100)}
-    else{lastProblem=lastProblem||"no sound started";toast("No sound? Turn up media volume, then check the Voice tab.")}},2500);
+  const busy=synth.speaking||synth.pending;
+  if(busy)synth.cancel();
+  const go=()=>{if(curU!==u)return;if(synth.paused)synth.resume();synth.speak(u)};
+  if(busy)setTimeout(go,60);else go();
 }
 if(synth){loadVoices();synth.onvoiceschanged=loadVoices}else loadVoices();
 
